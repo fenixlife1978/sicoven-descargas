@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
 
   try {
     const upstream = await fetch(
-      "https://api.github.com/repos/tauro110710/Sicoven/releases?per_page=100",
+      "https://api.github.com/repos/fenixlife1978/sicoven-descargas/releases?per_page=100",
       {
         headers: {
           Accept: "application/vnd.github+json",
