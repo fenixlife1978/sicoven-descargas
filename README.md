@@ -8,8 +8,10 @@ SICOVEN es una aplicación de escritorio para Windows. Utiliza SQLite local como
 
 ## Descarga oficial
 
-SICOVEN v1.1.2 · Windows x64:
-https://github.com/fenixlife1978/sicoven-descargas/releases/download/v1.1.2/SICOVEN-Setup-1.1.2-x64.exe
+Última versión estable e instalador Windows x64:
+https://github.com/fenixlife1978/sicoven-descargas/releases/latest
+
+El sitio consulta automáticamente las releases estables de este repositorio y muestra el instalador x64 disponible. No fijar en la página web un enlace de descarga a versiones antiguas.
 
 ## Despliegue en Vercel
 
