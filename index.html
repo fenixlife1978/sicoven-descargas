@@ -42,7 +42,7 @@
         <p class="lead">Software contable multiempresa desarrollado para facilitar el trabajo del contador público venezolano, integrando herramientas que hacen que los procesos contables sean más organizados, comprensibles y eficientes.</p>
         
         <div class="hero-actions">
-          <a class="btn-win-installer" href="https://github.com/fenixlife1978/sicoven-descargas/releases/latest" data-release-download>
+          <a class="btn-win-installer" data-release-download hidden>
             <svg class="win-btn-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
               <path d="M1 4.2 10.5 2.9v8.4H1V4.2ZM12 2.7L23 1v10.3H12V2.7ZM1 12.8h9.5v8.4L1 19.8v-7Zm11 0h11V23l-11-1.5v-8.7Z"/>
             </svg>
@@ -266,7 +266,6 @@
     (() => {
       "use strict";
       const RELEASES_API = "/api/releases";
-      const LATEST_RELEASE_URL = "https://github.com/tauro110710/Sicoven/releases/latest";
       const POLL_INTERVAL_MS = 120000;
       const MIN_FOCUS_REFRESH_MS = 30000;
       const status = document.getElementById("updates-status");
@@ -286,11 +285,7 @@
       let inFlight = false;
       let currentVersion = "";
 
-      const setSafeDownloadFallback = () => {
-        downloadButtons.forEach(link => {
-          if (!link.dataset.lastVerifiedHref) link.href = LATEST_RELEASE_URL;
-        });
-      };
+      downloadButtons.forEach(link => { link.hidden = true; link.removeAttribute("href"); });
 
       const formatDate = value => {
         const date = new Date(value);
@@ -314,8 +309,6 @@
         link.href = href;
         link.textContent = label;
         link.className = className;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
         return link;
       };
 
@@ -349,7 +342,7 @@
         notes.textContent = (current.body || "Esta versión está disponible para descarga.").trim();
         const actions = document.createElement("div");
         actions.className = "release-actions";
-        const downloadUrl = asset ? asset.browser_download_url : current.html_url;
+        const downloadUrl = asset ? "/api/download?asset_id=" + encodeURIComponent(asset.id) : "";
 
         if (asset) {
           actions.append(makeLink(downloadUrl, "Descargar SICOVEN para Windows", "btn-win-installer"));
@@ -358,19 +351,18 @@
           size.textContent = "Instalador x64 · " + (asset.size ? (asset.size / 1048576).toFixed(1) + " MB" : "Tamaño no disponible");
           actions.append(size);
         } else {
-          actions.append(makeLink(current.html_url, "Ver publicación y descargas", "btn-win-installer"));
+          const unavailable = document.createElement("p");
+          unavailable.textContent = "Esta versión no tiene un instalador x64 disponible en este momento.";
+          actions.append(unavailable);
         }
 
         downloadButtons.forEach(link => {
-          link.href = downloadUrl;
-          link.dataset.lastVerifiedHref = downloadUrl;
+          link.hidden = !asset;
+          if (asset) link.href = downloadUrl;
+          else link.removeAttribute("href");
           const small = link.querySelector("small");
-          if (small) small.textContent = asset
-            ? "SICOVEN v" + version + " · Windows 64 bits"
-            : "SICOVEN v" + version + " · Ver descargas oficiales";
-          link.setAttribute("aria-label", asset
-            ? "Descargar SICOVEN versión " + version + " para Windows de 64 bits"
-            : "Ver descargas oficiales de SICOVEN versión " + version);
+          if (small) small.textContent = "SICOVEN v" + version + " · Windows 64 bits";
+          link.setAttribute("aria-label", "Descargar SICOVEN versión " + version + " para Windows de 64 bits");
         });
 
         latest.append(top, notes, actions);
@@ -389,8 +381,8 @@
           info.append(name, releaseDate);
           const oldAsset = installerFor(release);
           row.append(info, makeLink(
-            oldAsset ? oldAsset.browser_download_url : release.html_url,
-            oldAsset ? "Descargar" : "Ver versión",
+            oldAsset ? "/api/download?asset_id=" + encodeURIComponent(oldAsset.id) : "#",
+            oldAsset ? "Descargar" : "Instalador no disponible",
             "release-history-link"
           ));
           history.append(row);
@@ -531,7 +523,7 @@
         const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
         if (!link) return;
         const href = link.href;
-        if (/github\.com\/(?:fenixlife1978\/sicoven-descargas|freelancer1978\/Sicoven)\/releases\/download\//i.test(href)) {
+        if (link.pathname === "/api/download") {
           send("download_click");
         } else if (/wa\.me\//i.test(href) || /api\.whatsapp\.com/i.test(href)) {
           send("whatsapp_click");
