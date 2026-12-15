@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
   }
 
   const rawId = Array.isArray(req.query.asset_id) ? req.query.asset_id[0] : req.query.asset_id;
-  if (!rawId || !/^\\d+$/.test(String(rawId))) {
+  if (!rawId || !/^[0-9]+$/.test(String(rawId))) {
     return res.status(400).json({ error: "Identificador de instalador no válido." });
   }
 
