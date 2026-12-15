@@ -10,13 +10,18 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    if (!process.env.GITHUB_TOKEN) {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(503).json({ error: "Falta configurar GITHUB_TOKEN en Vercel." });
+    }
     const upstream = await fetch(
       "https://api.github.com/repos/fenixlife1978/sicoven-descargas/releases?per_page=100",
       {
         headers: {
           Accept: "application/vnd.github+json",
           "X-GitHub-Api-Version": "2022-11-28",
-          "User-Agent": "SICOVEN-Downloads-Portal"
+          "User-Agent": "SICOVEN-Downloads-Portal",
+          ...(process.env.GITHUB_TOKEN ? { Authorization: "Bearer " + process.env.GITHUB_TOKEN } : {})
         }
       }
     );
